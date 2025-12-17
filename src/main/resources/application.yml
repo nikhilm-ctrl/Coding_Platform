@@ -1,0 +1,97 @@
+spring:
+  application:
+    name: coding-platform
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mydb
+    username: admin
+    password: admin123
+    # driver-class-name: org.postgresql.Driver  # Let Spring Boot auto-detect
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        # Don't halt on schema errors (e.g., indexes that already exist)
+        hbm2ddl:
+          halt_on_error: false
+        jdbc:
+          lob:
+            non_contextual_creation: true
+          batch_size: 20
+    open-in-view: false
+
+  # Redis Configuration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:5540}
+      # No password/username required (NA)
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: -1ms
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    time-zone: UTC
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+judge0:
+  api:
+    base-url: ${JUDGE0_BASE_URL:http://localhost:2358}
+    rapidapi-key: ${JUDGE0_RAPIDAPI_KEY:}
+    rapidapi-host: ${JUDGE0_RAPIDAPI_HOST:judge0-ce.p.rapidapi.com}
+    timeout: 30000
+    retry:
+      max-attempts: 3
+      backoff-delay: 1000
+
+# AWS SQS Configuration (LocalStack)
+aws:
+  sqs:
+    region: ${AWS_SQS_REGION:us-east-1}
+    access-key: ${AWS_SQS_ACCESS_KEY:test}
+    secret-key: ${AWS_SQS_SECRET_KEY:test}
+    endpoint: ${AWS_SQS_ENDPOINT:http://localhost:4566}  # LocalStack endpoint
+    submission-queue-url: ${AWS_SQS_SUBMISSION_QUEUE_URL:http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/submission-queue}
+    max-messages: 10
+    wait-time-seconds: 20
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    com.glr.codingplatform: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE

@@ -1,0 +1,572 @@
+{
+	"info": {
+		"name": "GLR Coding Platform API_v2",
+		"description": "Complete API collection for GLR Coding Platform with Judge0 integration\n\n**Features:**\n- Problem Service (CRUD operations with code templates)\n- Run Service (code execution testing)\n- Submit Service (formal submissions)\n- Leaderboard Service\n- Code Templates (HackerRank-style language-specific templates)\n\n**Setup:**\n1. Set `baseUrl` variable (default: http://localhost:8080)\n2. Create a problem first to get `problemId`\n3. Use `runToken` from Submit Run response\n4. Use `submissionId` from Submit Solution response\n\n**Code Templates Feature:**\n- Default templates available for common languages (Python, Java, C++, etc.)\n- Problem-specific templates can override defaults\n- Templates use `{{USER_CODE}}` placeholder for user's function\n- Frontend can pre-fill code editor when language is selected\n\n**Response Format:**\nAll successful responses follow this structure:\n```json\n{\n  \"success\": true,\n  \"message\": \"Optional message\",\n  \"data\": { ... },\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```\n\nError responses:\n```json\n{\n  \"timestamp\": \"2025-12-11T10:00:00\",\n  \"status\": 400,\n  \"error\": \"Error Type\",\n  \"message\": \"Error message\",\n  \"path\": \"/api/v1/...\"\n}\n```",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "49744363"
+	},
+	"item": [
+		{
+			"name": "Problem Service",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/problems/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "problems", "health"]
+						},
+						"description": "Check if Problem Controller is working. Returns success message."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Problem by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has success field', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property('success');",
+									"    pm.expect(json.success).to.be.true;",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.data && json.data.id) {",
+									"        pm.collectionVariables.set('problemId', json.data.id);",
+									"        console.log('Saved problemId:', json.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/problems/{{problemId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "problems", "{{problemId}}"]
+						},
+						"description": "Get a specific problem by its ID. The problemId will be automatically saved to collection variables.\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"uuid\",\n    \"title\": \"Two Sum\",\n    \"description\": \"...\",\n    \"difficulty\": \"EASY\",\n    \"exampleInput\": \"...\",\n    \"exampleOutput\": \"...\",\n    \"codeTemplates\": {\n      \"71\": \"def solve(nums, target):\\n    # {{USER_CODE}}\\n    pass\\n...\",\n      \"62\": \"public class Solution {\\n    public static int[] solve(...) {\\n        // {{USER_CODE}}\\n    }\\n}\",\n      \"54\": \"#include <bits/stdc++.h>\\n...\"\n    },\n    \"testCases\": [...],\n    \"createdAt\": \"2025-12-11T10:00:00\",\n    \"updatedAt\": \"2025-12-11T10:00:00\"\n  },\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```\n\n**Note:** `codeTemplates` contains language-specific code templates. If a problem doesn't have custom templates, default templates are automatically included. Use `{{USER_CODE}}` placeholder to indicate where users should write their function logic."
+					}
+				},
+				{
+					"name": "List Problems",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/problems?page=0&size=10&sortBy=createdAt&sortDir=desc&difficulty=&search=",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "problems"],
+							"query": [
+								{
+									"key": "page",
+									"value": "0",
+									"description": "Page number (0-indexed)"
+								},
+								{
+									"key": "size",
+									"value": "10",
+									"description": "Page size (max 100)"
+								},
+								{
+									"key": "sortBy",
+									"value": "createdAt",
+									"description": "Sort field: title, difficulty, createdAt"
+								},
+								{
+									"key": "sortDir",
+									"value": "desc",
+									"description": "Sort direction: asc or desc"
+								},
+								{
+									"key": "difficulty",
+									"value": "",
+									"disabled": true,
+									"description": "Filter by difficulty: EASY, MEDIUM, HARD"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"disabled": true,
+									"description": "Search term for title or description"
+								}
+							]
+						},
+						"description": "List all problems with pagination, filtering, and sorting options.\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"problems\": [...],\n    \"currentPage\": 0,\n    \"totalPages\": 1,\n    \"totalElements\": 10,\n    \"pageSize\": 10,\n    \"hasNext\": false,\n    \"hasPrevious\": false\n  },\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```"
+					}
+				},
+				{
+					"name": "Create Problem",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response has success field', function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property('success');",
+									"    pm.expect(json.success).to.be.true;",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    const json = pm.response.json();",
+									"    if (json.data && json.data.id) {",
+									"        pm.collectionVariables.set('problemId', json.data.id);",
+									"        console.log('Created problem with ID:', json.data.id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Two Sum\",\n  \"description\": \"Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\\n\\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\\n\\nYou can return the answer in any order.\\n\\n**Example 1:**\\nInput: nums = [2,7,11,15], target = 9\\nOutput: [0,1]\\nExplanation: Because nums[0] + nums[1] == 9, we return [0, 1].\\n\\n**Example 2:**\\nInput: nums = [3,2,4], target = 6\\nOutput: [1,2]\\n\\n**Example 3:**\\nInput: nums = [3,3], target = 6\\nOutput: [0,1]\",\n  \"difficulty\": \"EASY\",\n  \"exampleInput\": \"nums = [2,7,11,15], target = 9\",\n  \"exampleOutput\": \"[0,1]\",\n  \"codeTemplates\": {\n    \"71\": \"def twoSum(nums, target):\\n    # {{USER_CODE}}\\n    # Write your solution here\\n    pass\\n\\n# Read input\\nnums = list(map(int, input().split()))\\ntarget = int(input())\\nresult = twoSum(nums, target)\\nprint(result)\",\n    \"62\": \"import java.util.*;\\n\\npublic class Solution {\\n    public static int[] twoSum(int[] nums, int target) {\\n        // {{USER_CODE}}\\n        // Write your solution here\\n        return new int[0];\\n    }\\n    \\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        String[] numsStr = sc.nextLine().split(\\\" \\\");\\n        int[] nums = new int[numsStr.length];\\n        for (int i = 0; i < numsStr.length; i++) {\\n            nums[i] = Integer.parseInt(numsStr[i]);\\n        }\\n        int target = sc.nextInt();\\n        int[] result = twoSum(nums, target);\\n        System.out.println(Arrays.toString(result));\\n    }\\n}\",\n    \"54\": \"#include <bits/stdc++.h>\\nusing namespace std;\\n\\nvector<int> twoSum(vector<int>& nums, int target) {\\n    // {{USER_CODE}}\\n    // Write your solution here\\n    return {};\\n}\\n\\nint main() {\\n    vector<int> nums;\\n    int num;\\n    while (cin >> num) {\\n        nums.push_back(num);\\n    }\\n    int target = nums.back();\\n    nums.pop_back();\\n    vector<int> result = twoSum(nums, target);\\n    for (int i = 0; i < result.size(); i++) {\\n        cout << result[i];\\n        if (i < result.size() - 1) cout << \\\" \\\";\\n    }\\n    return 0;\\n}\"\n  },\n  \"testCasesWrapper\": {\n    \"testCases\": [\n      {\n        \"input\": \"2 7 11 15\\n9\",\n        \"expectedOutput\": \"[0, 1]\",\n        \"isHidden\": false\n      },\n      {\n        \"input\": \"3 2 4\\n6\",\n        \"expectedOutput\": \"[1, 2]\",\n        \"isHidden\": true\n      },\n      {\n        \"input\": \"3 3\\n6\",\n        \"expectedOutput\": \"[0, 1]\",\n        \"isHidden\": true\n      }\n    ]\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/problems",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "problems"]
+						},
+						"description": "Create a new coding problem with test cases and optional code templates. The problemId will be automatically saved to collection variables.\n\n**Request Body:**\n- `title`: Problem title (required, 5-255 chars)\n- `description`: Problem description (required, min 10 chars)\n- `difficulty`: EASY, MEDIUM, or HARD (required)\n- `exampleInput`: Example input (optional)\n- `exampleOutput`: Example output (optional)\n- `codeTemplates`: Map of language ID to template code (optional)\n  - Format: `{\"71\": \"template for Python\", \"62\": \"template for Java\", ...}`\n  - Use `{{USER_CODE}}` placeholder where user's function should be inserted\n  - If not provided, default templates are used for common languages\n- `testCasesWrapper.testCases`: Array of test cases (required, min 1)\n  - `input`: Test case input (required)\n  - `expectedOutput`: Expected output (required)\n  - `isHidden`: Whether test case is hidden (optional, default: false)\n\n**Code Templates Feature:**\n- Templates are language-specific (Python, Java, C++, etc.)\n- Default templates are automatically available for common languages\n- Problem-specific templates override defaults\n- Frontend can use templates to pre-fill code editor when user selects language\n\n**Response:** 201 Created with problem data including merged code templates"
+					}
+				},
+				{
+					"name": "Create Problem (Using Default Templates)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    const json = pm.response.json();",
+									"    if (json.data && json.data.id) {",
+									"        pm.collectionVariables.set('problemId', json.data.id);",
+									"        console.log('Created problem with ID:', json.data.id);",
+									"        console.log('Code templates available:', Object.keys(json.data.codeTemplates || {}).length, 'languages');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Reverse String\",\n  \"description\": \"Write a function to reverse a string.\\n\\n**Example:**\\nInput: \"hello\"\\nOutput: \"olleh\"\",\n  \"difficulty\": \"EASY\",\n  \"exampleInput\": \"hello\",\n  \"exampleOutput\": \"olleh\",\n  \"testCasesWrapper\": {\n    \"testCases\": [\n      {\n        \"input\": \"hello\",\n        \"expectedOutput\": \"olleh\",\n        \"isHidden\": false\n      },\n      {\n        \"input\": \"world\",\n        \"expectedOutput\": \"dlrow\",\n        \"isHidden\": true\n      }\n    ]\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/problems",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "problems"]
+						},
+						"description": "Create a problem without custom templates. Default templates will be automatically included for common languages (Python, Java, C++, JavaScript, C).\n\n**Note:** When you GET this problem, the `codeTemplates` field will contain default templates merged with any problem-specific ones. This is useful when you want to use generic templates that work for most problems.\n\n**Response includes:**\n- Default templates for languages: 71 (Python), 62 (Java), 54 (C++), 63 (JavaScript), 50 (C)\n- All templates use `{{USER_CODE}}` placeholder where users write their function"
+					}
+				},
+				{
+					"name": "Get Supported Languages",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/problems/languages",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "problems", "languages"]
+						},
+						"description": "Get list of all supported programming languages from Judge0 API.\n\n**Common Language IDs:**\n- Python 3: 71\n- Java: 62\n- C++: 54\n- JavaScript: 63\n- Go: 60\n- C: 50\n- C#: 51\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 71,\n      \"name\": \"Python 3\",\n      \"isArchived\": false\n    },\n    ...\n  ],\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```"
+					}
+				}
+			],
+			"description": "APIs for managing coding problems"
+		},
+		{
+			"name": "Run Service",
+			"item": [
+				{
+					"name": "Submit Run (Python)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.data && json.data.batchTokens) {",
+									"        // Extract first token from batchTokens for GET API",
+									"        const tokens = json.data.batchTokens.split(',');",
+									"        if (tokens.length > 0) {",
+									"            pm.collectionVariables.set('runToken', tokens[0]);",
+									"            console.log('Saved first token for GET API:', tokens[0]);",
+									"            console.log('Batch tokens:', json.data.batchTokens);",
+									"            console.log('Status:', json.data.status);",
+									"        }",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"def solve(nums, target):\\n    hashmap = {}\\n    for i, num in enumerate(nums):\\n        complement = target - num\\n        if complement in hashmap:\\n            return [hashmap[complement], i]\\n        hashmap[num] = i\\n    return []\\n\\n# Read input\\nnums = list(map(int, input().split()))\\ntarget = int(input())\\nresult = solve(nums, target)\\nprint(result)\",\n  \"languageId\": 71,\n  \"testCases\": [\n    {\n      \"input\": \"2 7 11 15\\n9\",\n      \"expectedOutput\": \"[0, 1]\"\n    },\n    {\n      \"input\": \"3 2 4\\n6\",\n      \"expectedOutput\": \"[1, 2]\"\n    },\n    {\n      \"input\": \"3 3\\n6\",\n      \"expectedOutput\": \"[0, 1]\"\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/runs",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "runs"]
+						},
+						"description": "Submit code for execution with multiple test cases (testing only). Uses Judge0 batch API - one submission per test case. Returns immediately with batch tokens. Use Get Run Status to poll for results.\n\n**Note:** This is for testing code execution, not for formal submissions. Results are stored in memory (30 min TTL).\n\n**Request Body:**\n- `code`: Source code (required)\n- `languageId`: Judge0 language ID (required)\n- `testCases`: Array of test cases (required, min 1)\n  - `input`: Test case input (required)\n  - `expectedOutput`: Expected output (optional, for validation)\n\n**Flow:**\n1. Creates batch submission to Judge0 (one submission per test case)\n2. Returns batch tokens immediately (comma-separated)\n3. Use GET /api/v1/runs/{firstToken} to poll Judge0 batch API for results\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"batchTokens\": \"abc123,def456,ghi789\",\n    \"status\": \"IN_QUEUE\",\n    \"message\": \"Execution started with 3 test case(s), use GET /api/v1/runs/{firstToken} to poll results\"\n  },\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```\n\n**Note:** Only `batchTokens` is returned (comma-separated). Use the first token from `batchTokens` for the GET API endpoint."
+					}
+				},
+				{
+					"name": "Submit Run (Java)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.data && json.data.batchTokens) {",
+									"        const tokens = json.data.batchTokens.split(',');",
+									"        if (tokens.length > 0) {",
+									"            pm.collectionVariables.set('runToken', tokens[0]);",
+									"            console.log('Saved first token:', tokens[0]);",
+									"        }",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": \"import java.util.*;\\n\\npublic class Main {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        String[] numsStr = sc.nextLine().split(\\\" \\\");\\n        int target = sc.nextInt();\\n        \\n        int[] nums = new int[numsStr.length];\\n        for (int i = 0; i < numsStr.length; i++) {\\n            nums[i] = Integer.parseInt(numsStr[i]);\\n        }\\n        \\n        int[] result = twoSum(nums, target);\\n        System.out.println(Arrays.toString(result));\\n    }\\n    \\n    public static int[] twoSum(int[] nums, int target) {\\n        Map<Integer, Integer> map = new HashMap<>();\\n        for (int i = 0; i < nums.length; i++) {\\n            int complement = target - nums[i];\\n            if (map.containsKey(complement)) {\\n                return new int[]{map.get(complement), i};\\n            }\\n            map.put(nums[i], i);\\n        }\\n        return new int[]{};\\n    }\\n}\",\n  \"languageId\": 62,\n  \"testCases\": [\n    {\n      \"input\": \"2 7 11 15\\n9\",\n      \"expectedOutput\": \"[0, 1]\"\n    },\n    {\n      \"input\": \"3 2 4\\n6\",\n      \"expectedOutput\": \"[1, 2]\"\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/runs",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "runs"]
+						},
+						"description": "Submit Java code for execution with multiple test cases. Language ID 62 = Java.\n\n**Note:** Uses Judge0 batch API - one submission per test case. Returns batch tokens immediately."
+					}
+				},
+				{
+					"name": "Get Run Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/runs/{{runToken}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "runs", "{{runToken}}"]
+						},
+						"description": "Poll for run execution results using Judge0 batch API. Call this endpoint repeatedly (every 2-3 seconds) until status is COMPLETED or an error occurs.\n\n**Flow:**\n- Accepts any token from the batch (typically first token)\n- Looks up batch tokens from cache\n- Always polls Judge0 batch API to get latest status\n- Returns aggregated results when all test cases complete\n\n**Status values:**\n- IN_QUEUE (1): Execution is queued\n- PROCESSING (2): Execution in progress\n- ACCEPTED (3): Execution successful\n- WRONG_ANSWER (4): Output doesn't match expected\n- TIME_LIMIT_EXCEEDED (5): Execution exceeded time limit\n- COMPILATION_ERROR (6): Code compilation failed\n- RUNTIME_ERROR (7-11): Runtime error occurred\n- MEMORY_LIMIT_EXCEEDED (12): Execution exceeded memory limit\n- COMPLETED: All test cases finished (final status)\n\n**Response (when completed with multiple test cases):**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"batchTokens\": \"abc123,def456,ghi789\",\n    \"batchResults\": \"[{...}, {...}, {...}]\",\n    \"status\": \"COMPLETED\",\n    \"stdout\": \"[0, 1]\",\n    \"stderr\": null,\n    \"compileOutput\": null,\n    \"time\": \"0.05\",\n    \"memory\": 1234,\n    \"message\": \"Execution completed\"\n  },\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```\n\n**Note:** `batchResults` contains JSON array of all test case results when completed. The API always polls Judge0 to get the latest status."
+					}
+				}
+			],
+			"description": "APIs for testing code execution (non-persistent, in-memory storage)"
+		},
+		{
+			"name": "Submit Service",
+			"item": [
+				{
+					"name": "Submit Solution (Python)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 202', function () {",
+									"    pm.response.to.have.status(202);",
+									"});",
+									"",
+									"if (pm.response.code === 202) {",
+									"    const json = pm.response.json();",
+									"    if (json.data && json.data.submissionId) {",
+									"        pm.collectionVariables.set('submissionId', json.data.submissionId);",
+									"        console.log('Saved submissionId:', json.data.submissionId);",
+									"        console.log('Status:', json.data.status);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"problemId\": \"{{problemId}}\",\n  \"code\": \"def solve(nums, target):\\n    hashmap = {}\\n    for i, num in enumerate(nums):\\n        complement = target - num\\n        if complement in hashmap:\\n            return [hashmap[complement], i]\\n        hashmap[num] = i\\n    return []\\n\\n# Read input\\nnums = list(map(int, input().split()))\\ntarget = int(input())\\nresult = solve(nums, target)\\nprint(result)\",\n  \"languageId\": 71,\n  \"userId\": \"{{userId}}\",\n  \"testCases\": [\n    {\n      \"input\": \"2 7 11 15\\n9\",\n      \"expectedOutput\": \"[0, 1]\"\n    },\n    {\n      \"input\": \"3 2 4\\n6\",\n      \"expectedOutput\": \"[1, 2]\"\n    },\n    {\n      \"input\": \"3 3\\n6\",\n      \"expectedOutput\": \"[0, 1]\"\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/submissions",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "submissions"]
+						},
+						"description": "Submit a formal solution for evaluation. Same payload format as Run - testCases in request body.\n\n**Note:** This is for formal submissions. Results are permanently stored in the database. Flow:\n1. Creates DB entry with PENDING status\n2. Enqueues submission to queue (in-memory for now, Redis/SQS later)\n3. Worker processes from queue:\n   - Submits to Judge0 batch API\n   - Polls Judge0 for results\n   - Updates DB with final status\n\n**Request Body:**\n- `problemId`: UUID of the problem (required)\n- `code`: Source code (required)\n- `languageId`: Judge0 language ID (required)\n- `userId`: UUID of the user (required)\n- `testCases`: Array of test cases (required, min 1)\n  - `input`: Test case input (required)\n  - `expectedOutput`: Expected output (required)\n\n**Response:** 200 OK\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"submissionId\": \"uuid\",\n    \"status\": \"PENDING\",\n    \"message\": \"Submission received, queued for processing. Use GET /api/v1/submissions/{submissionId} to poll results.\"\n  },\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```"
+					}
+				},
+				{
+					"name": "Submit Solution (Java)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    if (json.data && json.data.submissionId) {",
+									"        pm.collectionVariables.set('submissionId', json.data.submissionId);",
+									"        console.log('Saved submissionId:', json.data.submissionId);",
+									"        console.log('Status:', json.data.status);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"problemId\": \"{{problemId}}\",\n  \"code\": \"import java.util.*;\\n\\npublic class Main {\\n    public static void main(String[] args) {\\n        Scanner sc = new Scanner(System.in);\\n        String[] numsStr = sc.nextLine().split(\\\" \\\");\\n        int target = sc.nextInt();\\n        \\n        int[] nums = new int[numsStr.length];\\n        for (int i = 0; i < numsStr.length; i++) {\\n            nums[i] = Integer.parseInt(numsStr[i]);\\n        }\\n        \\n        int[] result = twoSum(nums, target);\\n        System.out.println(Arrays.toString(result));\\n    }\\n    \\n    public static int[] twoSum(int[] nums, int target) {\\n        Map<Integer, Integer> map = new HashMap<>();\\n        for (int i = 0; i < nums.length; i++) {\\n            int complement = target - nums[i];\\n            if (map.containsKey(complement)) {\\n                return new int[]{map.get(complement), i};\\n            }\\n            map.put(nums[i], i);\\n        }\\n        return new int[]{};\\n    }\\n}\",\n  \"languageId\": 62,\n  \"userId\": \"{{userId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/submissions",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "submissions"]
+						},
+						"description": "Submit Java solution for formal evaluation."
+					}
+				},
+				{
+					"name": "Get Submission Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/submissions/{{submissionId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "submissions", "{{submissionId}}"]
+						},
+						"description": "Get submission status and results. Polls Judge0 if status is PROCESSING. Returns clean submissions array format (like Judge0).\n\n**Status values:**\n- PENDING: Submission received, queued for processing\n- PROCESSING: Running test cases (polls Judge0)\n- ACCEPTED: All test cases passed\n- WRONG_ANSWER: One or more test cases failed\n- TIME_LIMIT_EXCEEDED, COMPILATION_ERROR, etc.: Error occurred\n\n**Response (when completed):**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"submissionId\": \"uuid\",\n    \"userId\": \"uuid\",\n    \"problemId\": \"uuid\",\n    \"code\": \"...\",\n    \"languageId\": 71,\n    \"batchTokens\": \"token1,token2,token3\",\n    \"status\": \"ACCEPTED\",\n    \"submissions\": [\n      {\n        \"token\": \"token1\",\n        \"status\": {\"id\": 3, \"description\": \"Accepted\"},\n        \"stdout\": \"[0, 1]\\n\",\n        \"stderr\": null,\n        \"compile_output\": null,\n        \"time\": \"0.037\",\n        \"memory\": 3336\n      }\n    ],\n    \"executionTime\": 0.05,\n    \"memoryUsed\": 1234,\n    \"verdict\": \"PASSED\",\n    \"createdAt\": \"2025-12-11T10:00:00\",\n    \"updatedAt\": \"2025-12-11T10:00:00\"\n  },\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```\n\n**Note:** Clean format matching Judge0 batch API response. Polls Judge0 automatically if status is PROCESSING."
+					}
+				}
+			],
+			"description": "APIs for formal code submissions (persistent, stored in database)"
+		},
+		{
+			"name": "Leaderboard Service",
+			"item": [
+				{
+					"name": "Get Leaderboard (All Problems)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/leaderboard?page=0&size=20&sortBy=acceptedCount",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "leaderboard"],
+							"query": [
+								{
+									"key": "page",
+									"value": "0",
+									"description": "Page number (0-indexed)"
+								},
+								{
+									"key": "size",
+									"value": "20",
+									"description": "Page size (max 100)"
+								},
+								{
+									"key": "sortBy",
+									"value": "acceptedCount",
+									"description": "Sort by: acceptedCount, totalSubmissions, bestTime, bestMemory"
+								}
+							]
+						},
+						"description": "Get global leaderboard across all problems. Shows user rankings based on accepted submissions, execution time, and memory usage.\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"data\": {\n    \"entries\": [\n      {\n        \"userId\": \"uuid\",\n        \"totalSubmissions\": 50,\n        \"acceptedCount\": 30,\n        \"bestTime\": 0.05,\n        \"bestMemory\": 1234,\n        \"rank\": 1\n      },\n      ...\n    ],\n    \"currentPage\": 0,\n    \"totalPages\": 1,\n    \"totalElements\": 10,\n    \"pageSize\": 20\n  },\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```"
+					}
+				},
+				{
+					"name": "Get Leaderboard (By Problem)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/leaderboard?page=0&size=20&sortBy=acceptedCount&problemId={{problemId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "leaderboard"],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								},
+								{
+									"key": "sortBy",
+									"value": "acceptedCount"
+								},
+								{
+									"key": "problemId",
+									"value": "{{problemId}}",
+									"description": "Filter leaderboard by specific problem"
+								}
+							]
+						},
+						"description": "Get leaderboard for a specific problem. Shows rankings of users who have solved this problem."
+					}
+				}
+			],
+			"description": "APIs for viewing user rankings and leaderboards"
+		},
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Application Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/actuator/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["actuator", "health"]
+						},
+						"description": "Check application health status. Returns UP if all systems are operational.\n\n**Response:**\n```json\n{\n  \"status\": \"UP\"\n}\n```"
+					}
+				},
+				{
+					"name": "Problem Controller Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/v1/problems/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "v1", "problems", "health"]
+						},
+						"description": "Check if Problem Controller is working.\n\n**Response:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Health check successful\",\n  \"data\": \"Problem Controller is working!\",\n  \"timestamp\": \"2025-12-11T10:00:00\"\n}\n```"
+					}
+				}
+			],
+			"description": "Health check endpoints"
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string",
+			"description": "Base URL of the API server"
+		},
+		{
+			"key": "problemId",
+			"value": "",
+			"type": "string",
+			"description": "UUID of a problem (auto-saved from Create Problem or Get Problem)"
+		},
+		{
+			"key": "runToken",
+			"value": "",
+			"type": "string",
+			"description": "Token from Submit Run response (auto-saved)"
+		},
+		{
+			"key": "submissionId",
+			"value": "",
+			"type": "string",
+			"description": "UUID of a submission (auto-saved from Submit Solution)"
+		},
+		{
+			"key": "userId",
+			"value": "550e8400-e29b-41d4-a716-446655440000",
+			"type": "string",
+			"description": "User ID for submissions (change as needed)"
+		}
+	]
+}

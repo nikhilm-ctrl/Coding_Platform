@@ -1,0 +1,2089 @@
+{
+	"info": {
+		"_postman_id": "ed97c823-97b7-4675-8b47-7778144ec33d",
+		"name": "Judge0",
+		"description": "Judge0 is a robust and scalable open-source online code execution system. Its feature-rich HTTP JSON API enables online code execution in the browser for many web applications and platforms worldwide. Some example use cases include e-learning, candidate assessment, recruitment, interview preparation, competitive programming, online code editors, and online IDEs.\n\nYou can get your API key via {{API_KEY_URL}}.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "49744363",
+		"_collection_link": "https://www.postman.com/judge0/public/collection/k4ahkcl/judge0?action=share&source=collection_link&creator=49744363"
+	},
+	"item": [
+		{
+			"name": "Submission",
+			"item": [
+				{
+					"name": "Create a Submission",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"language_id\": \"71\",\n    \"source_code\": \"cHJpbnQoImhlbGxvLCB3b3JsZCIpCg==\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/submissions?base64_encoded=true&wait=false",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"submissions"
+							],
+							"query": [
+								{
+									"key": "base64_encoded",
+									"value": "true",
+									"description": "If enabled, Judge0 assumes the client is sending Base64-encoded data. We recommend always sending Base64-encoded data, i.e., setting this to `true.`"
+								},
+								{
+									"key": "wait",
+									"value": "false",
+									"description": "If enabled, a synchronous submission is created. We recommend always creating asynchronous submissions, i.e., setting this to `false.`"
+								}
+							]
+						},
+						"description": "Create a new submission. One submission equals the one code run (a.k.a. _code execution_).\n\n# Submission Attributes\n\nUpon creation, submissions have a rich set of configurable attributes, which you can find below under _Pre-Execution Submission Configuration_. While submissions are executed, the attributes under _Post-Execution Submission Attributes_ are assigned to them.\n\n## Pre-Execution Submission Configuration\n\nJudge0 supports single-file and multi-file submissions (i.e., _projects_).\n\n### Single-file Submissions\n\nFor single-file submissions, attributes `source_code` and `language_id` are required, while other attributes are optional. Based on `language_id`Judge0 will automatically figure out how to compile and run the provided `source_code`. Default values for optional attributes can be found by inspecting the _Configuration Info_ API endpoint.\n\n### Single-file Submissions With Additional Files\n\nAlongside the `source_code`, you can also send a custom file structure with the `additional_files` attribute, whose value should be a Base64-encoded content of the ZIP file, which, once unzipped, contains your custom file structure. For example, using `additional_files`, you can send the `node_modules` directory with your custom Node.js libraries. Once received, Judge0 will unzip your `additional_files`, and based on `language_id` figure out how to compile and run the provided `source_code`, which has access to your custom file structure.\n\n### Multi-file Submissions\n\nWith multi-file submissions, Judge0 allows you to compile and run multi-file projects. Instead of specifying a `language_id` which, in the case of single-file submissions, Judge0 used to automatically figure out how to compile and run the provided `source_code`, you need to set the `language_id` to the value of `89` which indicates to Judge0 that you will tell it how to compile and run your multi-file submission.\n\nWith the `language_id` set to the value of `89` you also need to send `additional_files` whose value should be a Base64-encoded content of the ZIP file, which, once unzipped, contains your multi-file project. In the root of your multi-file project, Judge0 expects two Bash scripts: `compile.sh` and `run.sh`, which Judge0 will use to compile and run your multi-file code project. If your project does not need to be compiled, you don't need to provide the `compile.sh` file. Alternative naming of these files is `compile` and `run` (i.e., without the `.sh` extension).\n\n| Name | Type | Unit | Description |\n| --- | --- | --- | --- |\n| `source_code` | Text |  | Submission's source code. |\n| `additional_files` | Base64-Encoded String |  | Base64-Encoded content of the ZIP file, which, once unzipped, contains a custom folder structure. |\n| `language_id` | Integer |  | Language ID. |\n| `compiler_options` | String (max. 512 characters) |  | Options for the compiler (a.k.a. _compiler flags_). |\n| `command_line_arguments` | String (max. 512 characters) |  | Command line arguments for the submission. |\n| `stdin` | Text |  | Input for submission. |\n| `expected_output` | Text |  | The expected output of the submission. |\n| `callback_url` | String |  | Callback URL (a.k.a. _webhook_) on which Judge0 will issue `PUT` request with the submission in a request body after the submission has finished with the execution. |\n| `cpu_time_limit` | Float | Second | The default runtime limit for the submission. |\n| `cpu_extra_time` | Float | Second | When a `cpu_time_limit` is exceeded, wait for `cpu_extra_time` before killing the submission. |\n| `wall_time_limit` | Float | Second | Limit for the wall-clock time. This limit measures the time from the start of the submission to its exit. |\n| `memory_limit` | Integer | Kilobyte | The memory limit of the submission. |\n| `stack_limit` | Integer | Kilobyte | The stack memory limit of the submission. |\n| `max_processes_and_or_threads` | Integer |  | Limit for the maximum number of processes and/or threads the submission can create. |\n| `enable_per_process_and_thread_time_limit` | Boolean |  | If `true` then `cpu_time_limit` will be used as per process and thread. |\n| `enable_per_process_and_thread_memory_limit` | Boolean |  | If `true` then `memory_limit` will be used as per process and thread. |\n| `max_file_size` | Integer | Kilobyte | Limit for the size of files created (or modified) by the submission. |\n| `enable_network` | Boolean |  | If enabled, the submission will have network access. |\n| `number_of_runs` | Integer |  | Run each submission this many times and take an average of time and memory. |\n| `redirect_stderr_to_stdout` | Boolean |  | If enabled, submission's `stderr` will be redirected to `stdout`. |\n\n## Post-Execution Submission Attributes\n\n| Name | Type | Unit | Description |\n| --- | --- | --- | --- |\n| `stdout` | Text |  | The standard output of the submission after the execution. |\n| `stderr` | Text |  | The standard error of the submission after the execution. |\n| `compile_output` | Text |  | The compiler output after the compilation of the submission. |\n| `message` | Text |  | If the submission status is `Internal Error`, then this message comes from Judge0 itself; otherwise, this is the status message from the sandbox. |\n| `exit_code` | Integer |  | The submission's exit code. |\n| `exit_signal` | Integer |  | The signal code that the submission received before exiting. |\n| `status` | Object |  | The submission status. |\n| `created_at` | DateTime |  | Date and time when the submission was created. |\n| `finished_at` | DateTime |  | Date and time when the submission was finished processing. |\n| `token` | String |  | Unique submission token, which is used to fetch submission. |\n| `time` | Float | Second | Submission's CPU runtime. |\n| `wall_time` | Float | Second | Submission's wall time. |\n| `memory` | Float | Kilobyte | Submission's memory usage. |\n| `post_execution_filesystem` | Base64-Encoded String |  | Base64-encoded content of a ZIP file, which, once unzipped, contains the complete sandbox after submission completion. |\n\n# Synchronous vs. Asynchronous Submissions\n\nSubmissions can be synchronous (abbr. _sync_) or asynchronous (abbr. _async_).\n\n## Sync Submissions\n\nUsing sync submissions is more straightforward for the client because the submission result (a.k.a. _code execution result_) is returned as part of the submission creation response. Sync submissions are created with the query parameter `wait=true` upon creation of the submission.\n\n## Async Submissions\n\nFor async submissions, the code execution result is returned upon a client's request. Once an async submission is created, a submission token is returned to the client. With the submission token, the client asynchronously checks the submission status until the submission is complete. Async submissions are created with the query parameter `wait=false` upon creation of the submission.\n\n# Submission Lifecycle\n\nA submission goes through three states during its lifecycle: _In Queue_, _Processing_, and _Done_. These states are denoted by the `status_id` attribute that submissions have. Once created, submissions are assigned `status_id` of `1` (_In Queue_) and are waiting for the code execution worker to pick them up. Once the code execution worker picks them up, they are assigned a `status_id` of `2` (_Processing_). Finally, when the code execution is complete (_Done_), the submission is assigned a `status_id` that is greater or equal to `3`. These final states allow the client to understand better the overall code execution result. When using async submissions, clients need to continuously check for the submission result (e.g., in a `for` or `while` loop) until the `status_id` of the submission is greater or equal to `3`.\n\n# Base64-Encoded vs. Plain Text Submissions\n\nSpecific submission attributes can be sent upon creation and received upon submission fetch in Base64-encoded or plain text format. Submission's attributes `additional_files` and `post_execution_filesystem` are always in Base64-encoded format. Callbacks will always receive a payload with Base64-encoded submission attributes.\n\nThe following attributes can be sent and received in Base64-encoded or plain text format:\n\n- `source_code`\n    \n- `stdin`\n    \n- `stdout`\n    \n- `stderr`\n    \n- `expected_output`\n    \n- `compile_output`\n    \n- `message`\n    \n\n## Plain Text Submissions\n\nPlain text submissions refer to submissions whose attributes are created or returned in a plain text format. Plain text submissions are created or fetched with the query parameter `base64_encoded=false`.\n\n## Base64-Encoded Submissions\n\nBase64-encoded submissions refer to submissions whose attributes are created or returned in a Base64-encoded format. Base64-encoded submissions are created or fetched with the query parameter `base64_encoded=true`. **Our recommendation is to always use Base64-encoded submissions for both creation and fetching a submission.**\n\n# Using Callbacks (a.k.a. _Webhooks_)\n\nWhen creating a submission, you can specify `callback_url` which Judge0 will call with the `PUT` HTTP verb, and `Content-Type: application/json` header once the submission is done with the execution, and will send a Base64-encoded submission with all attributes in the request payload. If the callback does not respond within the defined callback timeout with an HTTP status `200`Judge0 will try multiple times before giving up on sending the payload to the callback.\n\n# Our Recommendations\n\n1. Always use `base64_encoded=true` for both creating and fetching a submission.\n    \n2. If you need to call Judge0 directly from the client side (i.e., _front-end_), it is OK to use sync submissions, but you should prefer async submissions.\n    \n    1. **We discourage you from calling Judge0 directly from the client side because doing so will expose your API keys and other Judge0-related secrets.**\n        \n3. Call Judge0 from your backend using async submissions with callbacks.\n    \n    1. Implement a proxy route on your backend to create a submission. In your database, preserve submission results and the submission attributes that are important to you.\n        \n    2. Implement a proxy route on your backend to check the submission result with Judge0 if and only if your backend hasn't already received a callback from Judge0 for that submission.\n        \n    3. The client side should continuously check the submission result using your proxy route.\n        \n    4. With the above implemented, you have a robust strategy for creating and fetching submissions. Either your proxy route, which the client continuously calls, will detect that the submission is done and update your database, or the callback will do it."
+					},
+					"response": [
+						{
+							"name": "Create a Base64-Encoded Async Submission",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"language_id\": \"71\",\n    \"source_code\": \"cHJpbnQoImhlbGxvLCB3b3JsZCIpCg==\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://ce.judge0.com/submissions?base64_encoded=true&wait=false",
+									"protocol": "https",
+									"host": [
+										"ce",
+										"judge0",
+										"com"
+									],
+									"path": [
+										"submissions"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "true",
+											"description": "If enabled, Judge0 assumes the client is sending Base64-encoded data. We recommend always sending Base64-encoded data, i.e., setting this to `true.`"
+										},
+										{
+											"key": "wait",
+											"value": "false",
+											"description": "If enabled, a synchronous submission is created. We recommend always creating asynchronous submissions, i.e., setting this to `false.`"
+										}
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 17:49:14 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b015782be0d0680-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"7546278cde67036e1b562b4258473363\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "49"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "f6b42fa5-ecba-4e62-8ada-76789c121ee8"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.006283"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=l8vw1pRMbJmh39E%2Br2lGw3vq%2BEm9jlettS95QDtZcU%2BnZOsojkwwP2UDRICccpqtUPpQ12eZhGd%2FzE2SvgxJ5v%2BoZsduk8EhliJeG28YfG0ttOJXi1UMDogwfvuRwheJ\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"token\": \"54de2b95-fb45-4ab4-b80d-4586606a9ee9\"\n}"
+						},
+						{
+							"name": "Create a Base64-Encoded Sync Submission",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"language_id\": \"71\",\n    \"source_code\": \"cHJpbnQoImhlbGxvLCB3b3JsZCIpCg==\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/submissions?base64_encoded=true&wait=true",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "true",
+											"description": "If enabled, Judge0 assumes the client is sending Base64-encoded data. We recommend always sending Base64-encoded data, i.e., setting this to `true.`"
+										},
+										{
+											"key": "wait",
+											"value": "true",
+											"description": "If enabled, a synchronous submission is created. We recommend always creating asynchronous submissions, i.e., setting this to `false.`"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 17:49:02 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b0157313c927009-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"f8e2f77133bfa9473f8de2667b45aab7\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "1246"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "fdf272c7-3bf9-4cf3-bd3e-65986b63725c"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.003007"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=X%2FenBMKLtv54GQNLNCcxA82TOiDQZJ0OPRrmwx7V2TPZNSLk6B1Se%2FHbwmPzwBvG1Y59ZTFNQt4UBvrK1aipZxCLFeHmN1DWfdT10I9wkidFvGZIobDVED%2Fq%2FZcATxEu\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"stdout\": \"aGVsbG8sIHdvcmxkCg==\",\n    \"time\": \"0.009\",\n    \"memory\": 3236,\n    \"stderr\": null,\n    \"token\": \"07e21fde-c5c2-4714-a160-a5f0c2969261\",\n    \"compile_output\": null,\n    \"message\": null,\n    \"status\": {\n        \"id\": 3,\n        \"description\": \"Accepted\"\n    }\n}"
+						},
+						{
+							"name": "Create a Plain Text Async Submission",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"language_id\": \"71\",\n    \"source_code\": \"print(\\\"hello, world\\\")\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://ce.judge0.com/submissions?base64_encoded=false&wait=false",
+									"protocol": "https",
+									"host": [
+										"ce",
+										"judge0",
+										"com"
+									],
+									"path": [
+										"submissions"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "false",
+											"description": "If enabled, Judge0 assumes the client is sending Base64-encoded data. We recommend always sending Base64-encoded data, i.e., setting this to `true.`"
+										},
+										{
+											"key": "wait",
+											"value": "false",
+											"description": "If enabled, a synchronous submission is created. We recommend always creating asynchronous submissions, i.e., setting this to `false.`"
+										}
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 17:49:24 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b0157c48f560680-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"4aa17d2c48fc4c00f1eb4ee17a0f71c6\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "195"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "efa9ea00-98e6-4e97-94db-2e42ea9f53cf"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.143149"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=Clsv3aM9Ijw4Ir%2B9o3x4LUVGK4rTHiTGKbSLbH3KauUpsHO2%2BCoSg2ry6tKlFoQzbhe%2BjJ67s8vsXh7I8NJonnTNrK%2BP6NxFpArzI23NEEAMJTRLd%2FicYQmXdwFztH%2BL\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"token\": \"de2f3645-6d53-4506-85ab-d82f211fff5d\"\n}"
+						},
+						{
+							"name": "Create a Plain Text Sync Submission",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"language_id\": \"71\",\n    \"source_code\": \"print(\\\"hello, world\\\")\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "https://ce.judge0.com/submissions?base64_encoded=false&wait=true",
+									"protocol": "https",
+									"host": [
+										"ce",
+										"judge0",
+										"com"
+									],
+									"path": [
+										"submissions"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "false",
+											"description": "If enabled, Judge0 assumes the client is sending Base64-encoded data. We recommend always sending Base64-encoded data, i.e., setting this to `true.`"
+										},
+										{
+											"key": "wait",
+											"value": "true",
+											"description": "If enabled, a synchronous submission is created. We recommend always creating asynchronous submissions, i.e., setting this to `false.`"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 17:49:59 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b0158992b2e5734-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"f49c7ba8898a21ff62bd6b99c12f2bdf\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "1220"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "eca2eff2-596e-4dbd-8cb1-c86c33db2e80"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.002455"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=QcsdCjzGEYQC9odd%2FoeOpHMJbnJscw3XBuF0NCjNQ999IjtSsQQ6sxBVw4Lu6rxbnWwL4h%2BvfV6%2Bpv%2B1kGcvEYx6zNI6gnxbI4b9loQ90U5crlOGxy%2Fv0FMtxF5FNafT\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"stdout\": \"hello, world\\n\",\n    \"time\": \"0.008\",\n    \"memory\": 3216,\n    \"stderr\": null,\n    \"token\": \"715e96a1-804d-4209-959a-63a0ee8b797d\",\n    \"compile_output\": null,\n    \"message\": null,\n    \"status\": {\n        \"id\": 3,\n        \"description\": \"Accepted\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Get a Submission",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/submissions/:token?base64_encoded=true&fields=",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"submissions",
+								":token"
+							],
+							"query": [
+								{
+									"key": "base64_encoded",
+									"value": "true",
+									"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+								},
+								{
+									"key": "fields",
+									"value": "",
+									"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+								}
+							],
+							"variable": [
+								{
+									"key": "token",
+									"value": "b5c5f888-f95b-47c6-ac52-13023bef07fd",
+									"description": "Submission's token"
+								}
+							]
+						},
+						"description": "Get a submission."
+					},
+					"response": [
+						{
+							"name": "Get a Base64-Encoded Submission",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "https://ce.judge0.com/submissions/:token?base64_encoded=true&fields=",
+									"protocol": "https",
+									"host": [
+										"ce",
+										"judge0",
+										"com"
+									],
+									"path": [
+										"submissions",
+										":token"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "true",
+											"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+										},
+										{
+											"key": "fields",
+											"value": "",
+											"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+										}
+									],
+									"variable": [
+										{
+											"key": "token",
+											"value": "d3799106-db95-45b8-b6d5-8eb69b5c8f53",
+											"description": "Submission's token"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 18:00:18 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b0167bc2c06084e-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"31b5fe73135bada123af796e3c7dc9fe\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "50"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "a106ee45-13ab-4d25-a7d8-1e175be91e3a"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.002984"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=zLOS6pAgcnCQg0clt7iGDwgkIUzrgySESTmOGU07nDfRqy%2B2qNQ67ZlGlnrUkJuebArZI47qvvPBcHXwINBanw4YB9EnDf6W9c%2BwLpOY2z4X%2FBbyJPKg04w37%2FF7g5XC\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"stdout\": \"aGVsbG8sIHdvcmxkCg==\",\n    \"time\": \"0.007\",\n    \"memory\": 3284,\n    \"stderr\": null,\n    \"token\": \"d3799106-db95-45b8-b6d5-8eb69b5c8f53\",\n    \"compile_output\": null,\n    \"message\": null,\n    \"status\": {\n        \"id\": 3,\n        \"description\": \"Accepted\"\n    }\n}"
+						},
+						{
+							"name": "Get a Base64-Encoded Submission With All Submission Fields",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/:token?base64_encoded=true&fields=*",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										":token"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "true",
+											"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+										},
+										{
+											"key": "fields",
+											"value": "*",
+											"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+										}
+									],
+									"variable": [
+										{
+											"key": "token",
+											"value": "d3799106-db95-45b8-b6d5-8eb69b5c8f53",
+											"description": "Submission's token"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 18:00:11 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b01678d7e8d3b32-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"b20ee06441e43a601730c99d89eab662\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "66"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "d781a518-e629-488f-b86c-36b4a3ab6834"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.003931"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=KENVImRakHYwzwfNYx8SRMx%2FCnk8EQqYZkZfWUDGvJZJtOs%2BGTn9Qzegyp6a3Pgjl3i1qTi4dItMfgNPDFxbRWObfn6WZ5VekgNnuD3ebdLsMLP%2FKF0ZDWRku2F1Gglr\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"source_code\": \"cHJpbnQoImhlbGxvLCB3b3JsZCIp\",\n    \"language_id\": 71,\n    \"stdin\": null,\n    \"expected_output\": null,\n    \"stdout\": \"aGVsbG8sIHdvcmxkCg==\",\n    \"status_id\": 3,\n    \"created_at\": \"2024-08-08T17:46:35.068Z\",\n    \"finished_at\": \"2024-08-08T17:46:35.280Z\",\n    \"time\": \"0.007\",\n    \"memory\": 3284,\n    \"stderr\": null,\n    \"token\": \"d3799106-db95-45b8-b6d5-8eb69b5c8f53\",\n    \"number_of_runs\": 1,\n    \"cpu_time_limit\": \"5.0\",\n    \"cpu_extra_time\": \"1.0\",\n    \"wall_time_limit\": \"10.0\",\n    \"memory_limit\": 128000,\n    \"stack_limit\": 64000,\n    \"max_processes_and_or_threads\": 60,\n    \"enable_per_process_and_thread_time_limit\": false,\n    \"enable_per_process_and_thread_memory_limit\": false,\n    \"max_file_size\": 1024,\n    \"compile_output\": null,\n    \"exit_code\": 0,\n    \"exit_signal\": null,\n    \"message\": null,\n    \"wall_time\": \"0.008\",\n    \"compiler_options\": null,\n    \"command_line_arguments\": null,\n    \"redirect_stderr_to_stdout\": false,\n    \"callback_url\": null,\n    \"additional_files\": null,\n    \"enable_network\": false,\n    \"post_execution_filesystem\": \"UEsDBBQACAAIANKNCFkAAAAAAAAAABUAAAAJABwAc2NyaXB0LnB5VVQJAAN7BLVmewS1ZnV4CwABBOgDAAAE6AMAACsoyswr0VDKSM3JyddRKM8vyklR0gQAUEsHCPVJ/5oXAAAAFQAAAFBLAQIeAxQACAAIANKNCFn1Sf+aFwAAABUAAAAJABgAAAAAAAEAAACkgQAAAABzY3JpcHQucHlVVAUAA3sEtWZ1eAsAAQToAwAABOgDAABQSwUGAAAAAAEAAQBPAAAAagAAAAAA\",\n    \"status\": {\n        \"id\": 3,\n        \"description\": \"Accepted\"\n    },\n    \"language\": {\n        \"id\": 71,\n        \"name\": \"Python (3.8.1)\"\n    }\n}"
+						},
+						{
+							"name": "Get a Plain Text Submission",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/:token?base64_encoded=false&fields=",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										":token"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "false",
+											"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+										},
+										{
+											"key": "fields",
+											"value": "",
+											"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+										}
+									],
+									"variable": [
+										{
+											"key": "token",
+											"value": "d3799106-db95-45b8-b6d5-8eb69b5c8f53",
+											"description": "Submission's token"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 18:00:29 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b0168011b88060e-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"d831da9e93d168ed97e7dc5a71d3d0b9\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "96"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "d7051867-16d3-4015-bd37-bb02b83bea1d"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.033576"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=IWB5xSLADyFfZYxNzj72UReNCn71vlQvXbZw%2BB8EBGXLXYTAokfnYe%2F%2BF67QGCgQavfjDFpuEL1E81EzEZfVDQsR230kearRkMFvYmHVbFjpBK2W%2F%2BXBy639ts4bDyx1\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"stdout\": \"hello, world\\n\",\n    \"time\": \"0.007\",\n    \"memory\": 3284,\n    \"stderr\": null,\n    \"token\": \"d3799106-db95-45b8-b6d5-8eb69b5c8f53\",\n    \"compile_output\": null,\n    \"message\": null,\n    \"status\": {\n        \"id\": 3,\n        \"description\": \"Accepted\"\n    }\n}"
+						},
+						{
+							"name": "Get a Plain Text Submission With All Submission Fields",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/:token?base64_encoded=false&fields=*",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										":token"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "false",
+											"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+										},
+										{
+											"key": "fields",
+											"value": "*",
+											"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+										}
+									],
+									"variable": [
+										{
+											"key": "token",
+											"value": "d3799106-db95-45b8-b6d5-8eb69b5c8f53",
+											"description": "Submission's token"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 18:00:35 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b016825ffbb241b-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"c85e13aa5d17e0b80031acc7dfb93701\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "55"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "4a73b24b-4017-4da4-8c5e-a25b840651eb"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.003909"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=wpSqrtnzP22Fthd1Iof4TUJhonGYtHLU8C1cjKeYUeZQ7eJ7AzjAuvJ01Q7WfyP2Q2p9piQRzX92U%2FrDuytLU%2Fq3JjquklVXoqoy2PbX2x%2Bk%2Ftw%2FDUbAHLVYBFaUpoO%2B\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"source_code\": \"print(\\\"hello, world\\\")\",\n    \"language_id\": 71,\n    \"stdin\": null,\n    \"expected_output\": null,\n    \"stdout\": \"hello, world\\n\",\n    \"status_id\": 3,\n    \"created_at\": \"2024-08-08T17:46:35.068Z\",\n    \"finished_at\": \"2024-08-08T17:46:35.280Z\",\n    \"time\": \"0.007\",\n    \"memory\": 3284,\n    \"stderr\": null,\n    \"token\": \"d3799106-db95-45b8-b6d5-8eb69b5c8f53\",\n    \"number_of_runs\": 1,\n    \"cpu_time_limit\": \"5.0\",\n    \"cpu_extra_time\": \"1.0\",\n    \"wall_time_limit\": \"10.0\",\n    \"memory_limit\": 128000,\n    \"stack_limit\": 64000,\n    \"max_processes_and_or_threads\": 60,\n    \"enable_per_process_and_thread_time_limit\": false,\n    \"enable_per_process_and_thread_memory_limit\": false,\n    \"max_file_size\": 1024,\n    \"compile_output\": null,\n    \"exit_code\": 0,\n    \"exit_signal\": null,\n    \"message\": null,\n    \"wall_time\": \"0.008\",\n    \"compiler_options\": null,\n    \"command_line_arguments\": null,\n    \"redirect_stderr_to_stdout\": false,\n    \"callback_url\": null,\n    \"additional_files\": null,\n    \"enable_network\": false,\n    \"post_execution_filesystem\": \"UEsDBBQACAAIANKNCFkAAAAAAAAAABUAAAAJABwAc2NyaXB0LnB5VVQJAAN7BLVmewS1ZnV4CwABBOgDAAAE6AMAACsoyswr0VDKSM3JyddRKM8vyklR0gQAUEsHCPVJ/5oXAAAAFQAAAFBLAQIeAxQACAAIANKNCFn1Sf+aFwAAABUAAAAJABgAAAAAAAEAAACkgQAAAABzY3JpcHQucHlVVAUAA3sEtWZ1eAsAAQToAwAABOgDAABQSwUGAAAAAAEAAQBPAAAAagAAAAAA\",\n    \"status\": {\n        \"id\": 3,\n        \"description\": \"Accepted\"\n    },\n    \"language\": {\n        \"id\": 71,\n        \"name\": \"Python (3.8.1)\"\n    }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Submission Batch",
+			"item": [
+				{
+					"name": "Create a Submission Batch",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"submissions\": [\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"stdin\": \"MTAwCjczCg==\",\n            \"expected_output\": \"MTczCg==\"\n        },\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"stdin\": \"MjA0CjczCg==\",\n            \"expected_output\": \"Mjc3Cg==\"\n        },\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"stdin\": \"NQo4Cg==\",\n            \"expected_output\": \"MTMK\"\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/submissions/batch?base64_encoded=true",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"submissions",
+								"batch"
+							],
+							"query": [
+								{
+									"key": "base64_encoded",
+									"value": "true",
+									"description": "If enabled, Judge0 assumes the client is sending Base64-encoded data. We recommend always sending Base64-encoded data, i.e., setting this to `true.`"
+								}
+							]
+						},
+						"description": "Create a new submission batch. Usage of sync submissions is not allowed.\n\nWith Submission Batch, you can create multiple submissions with one API call and fetch multiple submissions with one API call. The perfect use-case for using Submission Batch is for test cases.\n\nWhen creating a Submission Batch, you cannot use sync submissions.\n\n# Test Cases\n\nIn Judge0, sending multiple test cases for the same `source_code` is done by making a Submission Batch request that allows you to create multiple submissions with one API call."
+					},
+					"response": [
+						{
+							"name": "Create a Base64-Encoded Submission Batch",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"submissions\": [\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"stdin\": \"MTAwCjczCg==\",\n            \"expected_output\": \"MTczCg==\"\n        },\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"stdin\": \"MjA0CjczCg==\",\n            \"expected_output\": \"Mjc3Cg==\"\n        },\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"stdin\": \"NQo4Cg==\",\n            \"expected_output\": \"MTMK\"\n        }\n    ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/batch?base64_encoded=true",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										"batch"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "true",
+											"description": "If enabled, Judge0 assumes the client is sending Base64-encoded data. We recommend always sending Base64-encoded data, i.e., setting this to `true.`"
+										}
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 22:13:19 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b02da5f5b288227-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"1c48d0f999c75f3c40999777a419b575\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "57"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "c079a3e1-1dd2-4f34-9484-fd70481a798a"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.010925"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=WJEiJnvTMSqhIvecZM0A8FjDhXlzLuhy8Mg89qq8840fuiyqvDvxKAbzA9c23wOGto5%2FXCpoEqhHaSpdWONxHTuQDPMno0%2Brn9qYu66sHGKOvbScNapIfKylpSfChMCb\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "[\n    {\n        \"token\": \"2950c8ff-4c9c-428b-a7c6-04d771bfe258\"\n    },\n    {\n        \"token\": \"2289af55-f490-4f9f-8984-af75fd830f90\"\n    },\n    {\n        \"token\": \"abca3bed-7163-481b-a6a4-54ef14722ac2\"\n    }\n]"
+						},
+						{
+							"name": "Create a Plain Text Submission Batch",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"submissions\": [\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"a = int(input())\\nb = int(input())\\nprint(a + b)\",\n            \"stdin\": \"1\\n2\",\n            \"expected_output\": \"3\"\n        },\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"a = int(input())\\nb = int(input())\\nprint(a + b)\",\n            \"stdin\": \"3\\n8\",\n            \"expected_output\": \"11\"\n        },\n        {\n            \"language_id\": \"71\",\n            \"source_code\": \"a = int(input())\\nb = int(input())\\nprint(a + b)\",\n            \"stdin\": \"100\\n7\",\n            \"expected_output\": \"107\"\n        }\n    ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/batch?base64_encoded=false",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										"batch"
+									],
+									"query": [
+										{
+											"key": "base64_encoded",
+											"value": "false",
+											"description": "If enabled, Judge0 assumes the client is sending Base64-encoded data. We recommend always sending Base64-encoded data, i.e., setting this to `true.`"
+										}
+									]
+								}
+							},
+							"status": "Created",
+							"code": 201,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 22:13:19 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b02da5f5b288227-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"1c48d0f999c75f3c40999777a419b575\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "57"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "c079a3e1-1dd2-4f34-9484-fd70481a798a"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.010925"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=WJEiJnvTMSqhIvecZM0A8FjDhXlzLuhy8Mg89qq8840fuiyqvDvxKAbzA9c23wOGto5%2FXCpoEqhHaSpdWONxHTuQDPMno0%2Brn9qYu66sHGKOvbScNapIfKylpSfChMCb\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "[\n    {\n        \"token\": \"2950c8ff-4c9c-428b-a7c6-04d771bfe258\"\n    },\n    {\n        \"token\": \"2289af55-f490-4f9f-8984-af75fd830f90\"\n    },\n    {\n        \"token\": \"abca3bed-7163-481b-a6a4-54ef14722ac2\"\n    }\n]"
+						}
+					]
+				},
+				{
+					"name": "Get a Submission Batch",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/submissions/batch?tokens=2950c8ff-4c9c-428b-a7c6-04d771bfe258,2289af55-f490-4f9f-8984-af75fd830f90,abca3bed-7163-481b-a6a4-54ef14722ac2&base64_encoded=true&fields=",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"submissions",
+								"batch"
+							],
+							"query": [
+								{
+									"key": "tokens",
+									"value": "2950c8ff-4c9c-428b-a7c6-04d771bfe258,2289af55-f490-4f9f-8984-af75fd830f90,abca3bed-7163-481b-a6a4-54ef14722ac2",
+									"description": "Comma-separated list of submission tokens."
+								},
+								{
+									"key": "base64_encoded",
+									"value": "true",
+									"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+								},
+								{
+									"key": "fields",
+									"value": "",
+									"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+								}
+							]
+						},
+						"description": "Get a submission batch. Get multiple submissions at once, with one API call."
+					},
+					"response": [
+						{
+							"name": "Get a Base64-Encoded Submission Batch",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/batch?tokens=2950c8ff-4c9c-428b-a7c6-04d771bfe258,2289af55-f490-4f9f-8984-af75fd830f90,abca3bed-7163-481b-a6a4-54ef14722ac2&base64_encoded=true&fields=",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										"batch"
+									],
+									"query": [
+										{
+											"key": "tokens",
+											"value": "2950c8ff-4c9c-428b-a7c6-04d771bfe258,2289af55-f490-4f9f-8984-af75fd830f90,abca3bed-7163-481b-a6a4-54ef14722ac2",
+											"description": "Comma-separated list of submission tokens."
+										},
+										{
+											"key": "base64_encoded",
+											"value": "true",
+											"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+										},
+										{
+											"key": "fields",
+											"value": "",
+											"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 22:21:02 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b02e5abad635934-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"91d3bf8500d74e48a0eb9f6cbbe648eb\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "48"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "c6946511-25e8-4121-a177-1d31d25c2709"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.002250"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=W7ZUjYrelV5yomDuJFronHo0e%2F2QRjBvmetsKFG0yrgBjyCZubzj6MogK0LWSG95GYlixe2k%2BGjsSodnmzyQx55QCnUEg2OCEFPdGIhwXVxZWCvCm6GtrwhfvMfF3Xm2\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"submissions\": [\n        {\n            \"stdout\": \"MTczCg==\",\n            \"time\": \"0.008\",\n            \"memory\": 3088,\n            \"stderr\": null,\n            \"token\": \"2950c8ff-4c9c-428b-a7c6-04d771bfe258\",\n            \"compile_output\": null,\n            \"message\": null,\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            }\n        },\n        {\n            \"stdout\": \"Mjc3Cg==\",\n            \"time\": \"0.008\",\n            \"memory\": 3080,\n            \"stderr\": null,\n            \"token\": \"2289af55-f490-4f9f-8984-af75fd830f90\",\n            \"compile_output\": null,\n            \"message\": null,\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            }\n        },\n        {\n            \"stdout\": \"MTMK\",\n            \"time\": \"0.008\",\n            \"memory\": 3092,\n            \"stderr\": null,\n            \"token\": \"abca3bed-7163-481b-a6a4-54ef14722ac2\",\n            \"compile_output\": null,\n            \"message\": null,\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            }\n        }\n    ]\n}"
+						},
+						{
+							"name": "Get a Plain Text Submission Batch",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/batch?tokens=2c4bd2ce-2994-4020-aa1b-f08078d02a9f,7b4b5447-85ca-4257-87ae-db293cc290ab,c7311c1f-6940-4bec-b708-91d7ce40d913&base64_encoded=false&fields=",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										"batch"
+									],
+									"query": [
+										{
+											"key": "tokens",
+											"value": "2c4bd2ce-2994-4020-aa1b-f08078d02a9f,7b4b5447-85ca-4257-87ae-db293cc290ab,c7311c1f-6940-4bec-b708-91d7ce40d913",
+											"description": "Comma-separated list of submission tokens."
+										},
+										{
+											"key": "base64_encoded",
+											"value": "false",
+											"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+										},
+										{
+											"key": "fields",
+											"value": "",
+											"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 22:28:49 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b02f10ffcadc9a1-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"38054938e9ab9e749aca55ad420cabd8\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "27"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "7a4dbbb4-1b8a-4f4f-85d5-98868c5274d0"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.002780"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=dIpKmvPyZSBCEJ0Fug%2FiTCt%2FAFGT7rVDuW4Oufw65UmoXPG6D0bk1fKP2at4MLS6fmnYst4B2i6znNGy9Cm4R6EoeIQk7b2VGCafvnoI0zvbJ9afgM97RjsquxampyYs\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"submissions\": [\n        {\n            \"stdout\": \"3\\n\",\n            \"time\": \"0.008\",\n            \"memory\": 3224,\n            \"stderr\": null,\n            \"token\": \"2c4bd2ce-2994-4020-aa1b-f08078d02a9f\",\n            \"compile_output\": null,\n            \"message\": null,\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            }\n        },\n        {\n            \"stdout\": \"11\\n\",\n            \"time\": \"0.009\",\n            \"memory\": 3228,\n            \"stderr\": null,\n            \"token\": \"7b4b5447-85ca-4257-87ae-db293cc290ab\",\n            \"compile_output\": null,\n            \"message\": null,\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            }\n        },\n        {\n            \"stdout\": \"107\\n\",\n            \"time\": \"0.007\",\n            \"memory\": 3164,\n            \"stderr\": null,\n            \"token\": \"c7311c1f-6940-4bec-b708-91d7ce40d913\",\n            \"compile_output\": null,\n            \"message\": null,\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            }\n        }\n    ]\n}"
+						},
+						{
+							"name": "Get a Plain Text Submission Batch With All submission Fields",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/batch?tokens=2c4bd2ce-2994-4020-aa1b-f08078d02a9f,7b4b5447-85ca-4257-87ae-db293cc290ab,c7311c1f-6940-4bec-b708-91d7ce40d913&base64_encoded=false&fields=*",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										"batch"
+									],
+									"query": [
+										{
+											"key": "tokens",
+											"value": "2c4bd2ce-2994-4020-aa1b-f08078d02a9f,7b4b5447-85ca-4257-87ae-db293cc290ab,c7311c1f-6940-4bec-b708-91d7ce40d913",
+											"description": "Comma-separated list of submission tokens."
+										},
+										{
+											"key": "base64_encoded",
+											"value": "false",
+											"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+										},
+										{
+											"key": "fields",
+											"value": "*",
+											"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 22:27:57 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b02efcac878c9bf-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"ae8f2040452f85b04b7db177ed803d9f\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "47"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "54064fa6-3821-4d16-862a-d7cdd7bc51d7"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.004493"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=aIFSQp1qH1D8F1tbEFppRGuEa3FIGm%2FZO0hcePvWviy5EOi5ZMr0AR8CbjepP3WK9WQYka%2FqNyXYN7dmNLIG1op%2BEpKrWGENBRLyB4XpAdFjit3gB9ny8K9NHYLPrhDt\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"submissions\": [\n        {\n            \"source_code\": \"a = int(input())\\nb = int(input())\\nprint(a + b)\",\n            \"language_id\": 71,\n            \"stdin\": \"1\\n2\",\n            \"expected_output\": \"3\",\n            \"stdout\": \"3\\n\",\n            \"status_id\": 3,\n            \"created_at\": \"2024-08-08T22:17:03.713Z\",\n            \"finished_at\": \"2024-08-08T22:17:04.032Z\",\n            \"time\": \"0.008\",\n            \"memory\": 3224,\n            \"stderr\": null,\n            \"token\": \"2c4bd2ce-2994-4020-aa1b-f08078d02a9f\",\n            \"number_of_runs\": 1,\n            \"cpu_time_limit\": \"5.0\",\n            \"cpu_extra_time\": \"1.0\",\n            \"wall_time_limit\": \"10.0\",\n            \"memory_limit\": 128000,\n            \"stack_limit\": 64000,\n            \"max_processes_and_or_threads\": 60,\n            \"enable_per_process_and_thread_time_limit\": false,\n            \"enable_per_process_and_thread_memory_limit\": false,\n            \"max_file_size\": 1024,\n            \"compile_output\": null,\n            \"exit_code\": 0,\n            \"exit_signal\": null,\n            \"message\": null,\n            \"wall_time\": \"0.009\",\n            \"compiler_options\": null,\n            \"command_line_arguments\": null,\n            \"redirect_stderr_to_stdout\": false,\n            \"callback_url\": null,\n            \"additional_files\": null,\n            \"enable_network\": false,\n            \"post_execution_filesystem\": \"UEsDBBQACAAIACKyCFkAAAAAAAAAAC4AAAAJABwAc2NyaXB0LnB5VVQJAAPgQ7Vm4EO1ZnV4CwABBOgDAAAE6AMAAEtUsFXIzCvRyMwrKC3R0NTkSkIXKCgCcRMVtBWSNAFQSwcIjNAAAR8AAAAuAAAAUEsBAh4DFAAIAAgAIrIIWYzQAAEfAAAALgAAAAkAGAAAAAAAAQAAAKSBAAAAAHNjcmlwdC5weVVUBQAD4EO1ZnV4CwABBOgDAAAE6AMAAFBLBQYAAAAAAQABAE8AAAByAAAAAAA=\",\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            },\n            \"language\": {\n                \"id\": 71,\n                \"name\": \"Python (3.8.1)\"\n            }\n        },\n        {\n            \"source_code\": \"a = int(input())\\nb = int(input())\\nprint(a + b)\",\n            \"language_id\": 71,\n            \"stdin\": \"3\\n8\",\n            \"expected_output\": \"11\",\n            \"stdout\": \"11\\n\",\n            \"status_id\": 3,\n            \"created_at\": \"2024-08-08T22:17:03.716Z\",\n            \"finished_at\": \"2024-08-08T22:17:04.027Z\",\n            \"time\": \"0.009\",\n            \"memory\": 3228,\n            \"stderr\": null,\n            \"token\": \"7b4b5447-85ca-4257-87ae-db293cc290ab\",\n            \"number_of_runs\": 1,\n            \"cpu_time_limit\": \"5.0\",\n            \"cpu_extra_time\": \"1.0\",\n            \"wall_time_limit\": \"10.0\",\n            \"memory_limit\": 128000,\n            \"stack_limit\": 64000,\n            \"max_processes_and_or_threads\": 60,\n            \"enable_per_process_and_thread_time_limit\": false,\n            \"enable_per_process_and_thread_memory_limit\": false,\n            \"max_file_size\": 1024,\n            \"compile_output\": null,\n            \"exit_code\": 0,\n            \"exit_signal\": null,\n            \"message\": null,\n            \"wall_time\": \"0.009\",\n            \"compiler_options\": null,\n            \"command_line_arguments\": null,\n            \"redirect_stderr_to_stdout\": false,\n            \"callback_url\": null,\n            \"additional_files\": null,\n            \"enable_network\": false,\n            \"post_execution_filesystem\": \"UEsDBBQACAAIACKyCFkAAAAAAAAAAC4AAAAJABwAc2NyaXB0LnB5VVQJAAPgQ7Vm4EO1ZnV4CwABBOgDAAAE6AMAAEtUsFXIzCvRyMwrKC3R0NTkSkIXKCgCcRMVtBWSNAFQSwcIjNAAAR8AAAAuAAAAUEsBAh4DFAAIAAgAIrIIWYzQAAEfAAAALgAAAAkAGAAAAAAAAQAAAKSBAAAAAHNjcmlwdC5weVVUBQAD4EO1ZnV4CwABBOgDAAAE6AMAAFBLBQYAAAAAAQABAE8AAAByAAAAAAA=\",\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            },\n            \"language\": {\n                \"id\": 71,\n                \"name\": \"Python (3.8.1)\"\n            }\n        },\n        {\n            \"source_code\": \"a = int(input())\\nb = int(input())\\nprint(a + b)\",\n            \"language_id\": 71,\n            \"stdin\": \"100\\n7\",\n            \"expected_output\": \"107\",\n            \"stdout\": \"107\\n\",\n            \"status_id\": 3,\n            \"created_at\": \"2024-08-08T22:17:03.719Z\",\n            \"finished_at\": \"2024-08-08T22:17:04.012Z\",\n            \"time\": \"0.007\",\n            \"memory\": 3164,\n            \"stderr\": null,\n            \"token\": \"c7311c1f-6940-4bec-b708-91d7ce40d913\",\n            \"number_of_runs\": 1,\n            \"cpu_time_limit\": \"5.0\",\n            \"cpu_extra_time\": \"1.0\",\n            \"wall_time_limit\": \"10.0\",\n            \"memory_limit\": 128000,\n            \"stack_limit\": 64000,\n            \"max_processes_and_or_threads\": 60,\n            \"enable_per_process_and_thread_time_limit\": false,\n            \"enable_per_process_and_thread_memory_limit\": false,\n            \"max_file_size\": 1024,\n            \"compile_output\": null,\n            \"exit_code\": 0,\n            \"exit_signal\": null,\n            \"message\": null,\n            \"wall_time\": \"0.007\",\n            \"compiler_options\": null,\n            \"command_line_arguments\": null,\n            \"redirect_stderr_to_stdout\": false,\n            \"callback_url\": null,\n            \"additional_files\": null,\n            \"enable_network\": false,\n            \"post_execution_filesystem\": \"UEsDBBQACAAIACKyCFkAAAAAAAAAAC4AAAAJABwAc2NyaXB0LnB5VVQJAAPfQ7Vm4EO1ZnV4CwABBOgDAAAE6AMAAEtUsFXIzCvRyMwrKC3R0NTkSkIXKCgCcRMVtBWSNAFQSwcIjNAAAR8AAAAuAAAAUEsBAh4DFAAIAAgAIrIIWYzQAAEfAAAALgAAAAkAGAAAAAAAAQAAAKSBAAAAAHNjcmlwdC5weVVUBQAD30O1ZnV4CwABBOgDAAAE6AMAAFBLBQYAAAAAAQABAE8AAAByAAAAAAA=\",\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            },\n            \"language\": {\n                \"id\": 71,\n                \"name\": \"Python (3.8.1)\"\n            }\n        }\n    ]\n}"
+						},
+						{
+							"name": "Get a Base64-Encoded Submission Batch With All Submission Fields",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/submissions/batch?tokens=2950c8ff-4c9c-428b-a7c6-04d771bfe258,2289af55-f490-4f9f-8984-af75fd830f90,abca3bed-7163-481b-a6a4-54ef14722ac2&base64_encoded=true&fields=*",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"submissions",
+										"batch"
+									],
+									"query": [
+										{
+											"key": "tokens",
+											"value": "2950c8ff-4c9c-428b-a7c6-04d771bfe258,2289af55-f490-4f9f-8984-af75fd830f90,abca3bed-7163-481b-a6a4-54ef14722ac2",
+											"description": "Comma-separated list of submission tokens."
+										},
+										{
+											"key": "base64_encoded",
+											"value": "true",
+											"description": "If enabled, Judge0 will return Base64-encoded data. We recommend setting this to `true` to always receive Base64-encoded data."
+										},
+										{
+											"key": "fields",
+											"value": "*",
+											"description": "Specify which submission fields (attributes) you want to be returned. Leave empty for default or use `*` to return all fields."
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Thu, 08 Aug 2024 22:22:35 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8b02e7ee28d4172c-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"9cbe40191b3e34d1f493de4e061fdcd8\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "53"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "ae43e0e8-b5c0-4b55-8fd1-28be070d1dc6"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.006105"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=JOb3Flxq2Icxg5ZjvQ5d6zRsTHiGDhrOapDh2AQgyTLas1kesBHUt6HhEOriB6HBVEo83pCCb9DiRvWjBHoiF8afFp5%2BHgwndtFhWhw%2F%2BOGZtUMtmq0Rk%2B4r3Hf%2Bl%2FrQ\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"submissions\": [\n        {\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"language_id\": 71,\n            \"stdin\": \"MTAwCjczCg==\",\n            \"expected_output\": \"MTczCg==\",\n            \"stdout\": \"MTczCg==\",\n            \"status_id\": 3,\n            \"created_at\": \"2024-08-08T22:13:19.945Z\",\n            \"finished_at\": \"2024-08-08T22:13:20.241Z\",\n            \"time\": \"0.008\",\n            \"memory\": 3088,\n            \"stderr\": null,\n            \"token\": \"2950c8ff-4c9c-428b-a7c6-04d771bfe258\",\n            \"number_of_runs\": 1,\n            \"cpu_time_limit\": \"5.0\",\n            \"cpu_extra_time\": \"1.0\",\n            \"wall_time_limit\": \"10.0\",\n            \"memory_limit\": 128000,\n            \"stack_limit\": 64000,\n            \"max_processes_and_or_threads\": 60,\n            \"enable_per_process_and_thread_time_limit\": false,\n            \"enable_per_process_and_thread_memory_limit\": false,\n            \"max_file_size\": 1024,\n            \"compile_output\": null,\n            \"exit_code\": 0,\n            \"exit_signal\": null,\n            \"message\": null,\n            \"wall_time\": \"0.008\",\n            \"compiler_options\": null,\n            \"command_line_arguments\": null,\n            \"redirect_stderr_to_stdout\": false,\n            \"callback_url\": null,\n            \"additional_files\": null,\n            \"enable_network\": false,\n            \"post_execution_filesystem\": \"UEsDBBQACAAIAKqxCFkAAAAAAAAAAC8AAAAJABwAc2NyaXB0LnB5VVQJAAMAQ7VmAEO1ZnV4CwABBOgDAAAE6AMAAEtUsFXIzCvRyMwrKC3R0NTkSkIXKCgCcRMVtBWSNLkAUEsHCEjJ2NYgAAAALwAAAFBLAQIeAxQACAAIAKqxCFlIydjWIAAAAC8AAAAJABgAAAAAAAEAAACkgQAAAABzY3JpcHQucHlVVAUAAwBDtWZ1eAsAAQToAwAABOgDAABQSwUGAAAAAAEAAQBPAAAAcwAAAAAA\",\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            },\n            \"language\": {\n                \"id\": 71,\n                \"name\": \"Python (3.8.1)\"\n            }\n        },\n        {\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"language_id\": 71,\n            \"stdin\": \"MjA0CjczCg==\",\n            \"expected_output\": \"Mjc3Cg==\",\n            \"stdout\": \"Mjc3Cg==\",\n            \"status_id\": 3,\n            \"created_at\": \"2024-08-08T22:13:19.947Z\",\n            \"finished_at\": \"2024-08-08T22:13:20.257Z\",\n            \"time\": \"0.008\",\n            \"memory\": 3080,\n            \"stderr\": null,\n            \"token\": \"2289af55-f490-4f9f-8984-af75fd830f90\",\n            \"number_of_runs\": 1,\n            \"cpu_time_limit\": \"5.0\",\n            \"cpu_extra_time\": \"1.0\",\n            \"wall_time_limit\": \"10.0\",\n            \"memory_limit\": 128000,\n            \"stack_limit\": 64000,\n            \"max_processes_and_or_threads\": 60,\n            \"enable_per_process_and_thread_time_limit\": false,\n            \"enable_per_process_and_thread_memory_limit\": false,\n            \"max_file_size\": 1024,\n            \"compile_output\": null,\n            \"exit_code\": 0,\n            \"exit_signal\": null,\n            \"message\": null,\n            \"wall_time\": \"0.009\",\n            \"compiler_options\": null,\n            \"command_line_arguments\": null,\n            \"redirect_stderr_to_stdout\": false,\n            \"callback_url\": null,\n            \"additional_files\": null,\n            \"enable_network\": false,\n            \"post_execution_filesystem\": \"UEsDBBQACAAIAKqxCFkAAAAAAAAAAC8AAAAJABwAc2NyaXB0LnB5VVQJAAMAQ7VmAEO1ZnV4CwABBOgDAAAE6AMAAEtUsFXIzCvRyMwrKC3R0NTkSkIXKCgCcRMVtBWSNLkAUEsHCEjJ2NYgAAAALwAAAFBLAQIeAxQACAAIAKqxCFlIydjWIAAAAC8AAAAJABgAAAAAAAEAAACkgQAAAABzY3JpcHQucHlVVAUAAwBDtWZ1eAsAAQToAwAABOgDAABQSwUGAAAAAAEAAQBPAAAAcwAAAAAA\",\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            },\n            \"language\": {\n                \"id\": 71,\n                \"name\": \"Python (3.8.1)\"\n            }\n        },\n        {\n            \"source_code\": \"YSA9IGludChpbnB1dCgpKQpiID0gaW50KGlucHV0KCkpCnByaW50KGEgKyBiKQo=\",\n            \"language_id\": 71,\n            \"stdin\": \"NQo4Cg==\",\n            \"expected_output\": \"MTMK\",\n            \"stdout\": \"MTMK\",\n            \"status_id\": 3,\n            \"created_at\": \"2024-08-08T22:13:19.950Z\",\n            \"finished_at\": \"2024-08-08T22:13:20.238Z\",\n            \"time\": \"0.008\",\n            \"memory\": 3092,\n            \"stderr\": null,\n            \"token\": \"abca3bed-7163-481b-a6a4-54ef14722ac2\",\n            \"number_of_runs\": 1,\n            \"cpu_time_limit\": \"5.0\",\n            \"cpu_extra_time\": \"1.0\",\n            \"wall_time_limit\": \"10.0\",\n            \"memory_limit\": 128000,\n            \"stack_limit\": 64000,\n            \"max_processes_and_or_threads\": 60,\n            \"enable_per_process_and_thread_time_limit\": false,\n            \"enable_per_process_and_thread_memory_limit\": false,\n            \"max_file_size\": 1024,\n            \"compile_output\": null,\n            \"exit_code\": 0,\n            \"exit_signal\": null,\n            \"message\": null,\n            \"wall_time\": \"0.008\",\n            \"compiler_options\": null,\n            \"command_line_arguments\": null,\n            \"redirect_stderr_to_stdout\": false,\n            \"callback_url\": null,\n            \"additional_files\": null,\n            \"enable_network\": false,\n            \"post_execution_filesystem\": \"UEsDBBQACAAIAKqxCFkAAAAAAAAAAC8AAAAJABwAc2NyaXB0LnB5VVQJAAMAQ7VmAEO1ZnV4CwABBOgDAAAE6AMAAEtUsFXIzCvRyMwrKC3R0NTkSkIXKCgCcRMVtBWSNLkAUEsHCEjJ2NYgAAAALwAAAFBLAQIeAxQACAAIAKqxCFlIydjWIAAAAC8AAAAJABgAAAAAAAEAAACkgQAAAABzY3JpcHQucHlVVAUAAwBDtWZ1eAsAAQToAwAABOgDAABQSwUGAAAAAAEAAQBPAAAAcwAAAAAA\",\n            \"status\": {\n                \"id\": 3,\n                \"description\": \"Accepted\"\n            },\n            \"language\": {\n                \"id\": 71,\n                \"name\": \"Python (3.8.1)\"\n            }\n        }\n    ]\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Language",
+			"item": [
+				{
+					"name": "Get Languages",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/languages",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"languages"
+							]
+						},
+						"description": "Returns all languages which can be used when creating a submission."
+					},
+					"response": []
+				},
+				{
+					"name": "Get a Language",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/languages/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"languages",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "45",
+									"description": "Language ID"
+								}
+							]
+						},
+						"description": "Returns details for a language.\n\nIf a language is compiled, it will have an `%s` in its `compile_cmd` field. This value represents a placeholder for the client provided `compiler_options` upon submission creation."
+					},
+					"response": [
+						{
+							"name": "Get a Language with ID 45",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{BASE_URL}}/languages/:id",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"languages",
+										":id"
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "45",
+											"description": "Language ID"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Sun, 28 Jul 2024 13:20:29 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json; charset=utf-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Connection",
+									"value": "keep-alive"
+								},
+								{
+									"key": "CF-Ray",
+									"value": "8aa52ab96c2d3ad6-IAD"
+								},
+								{
+									"key": "CF-Cache-Status",
+									"value": "DYNAMIC"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "max-age=0, private, must-revalidate"
+								},
+								{
+									"key": "ETag",
+									"value": "W/\"8d21506f44f7df43c934837dfed51188\""
+								},
+								{
+									"key": "Vary",
+									"value": "Origin, Accept-Encoding"
+								},
+								{
+									"key": "X-Judge0-Client-ID",
+									"value": ""
+								},
+								{
+									"key": "X-Judge0-Region",
+									"value": "NA"
+								},
+								{
+									"key": "X-Judge0-TAT",
+									"value": "47"
+								},
+								{
+									"key": "X-Request-Id",
+									"value": "39bddbdc-2ab3-4474-98c8-0e12a05d5675"
+								},
+								{
+									"key": "X-Runtime",
+									"value": "0.001841"
+								},
+								{
+									"key": "Report-To",
+									"value": "{\"endpoints\":[{\"url\":\"https:\\/\\/a.nel.cloudflare.com\\/report\\/v4?s=PmxmHqut2cJov44LsQ%2BREPd1aaRvheUt6KwxnpKCiTvx3Qp0kcQRofdhtwYA6A6oc8w2AprpsVOr29teEd9RxmgTcnx7Swmf%2BzQ0TIeZwAFX1IT%2FBYPziWwcv6maNzv3\"}],\"group\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "NEL",
+									"value": "{\"success_fraction\":0,\"report_to\":\"cf-nel\",\"max_age\":604800}"
+								},
+								{
+									"key": "Server",
+									"value": "cloudflare"
+								},
+								{
+									"key": "Content-Encoding",
+									"value": "br"
+								},
+								{
+									"key": "alt-svc",
+									"value": "h3=\":443\"; ma=86400"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": 45,\n    \"name\": \"Assembly (NASM 2.14.02)\",\n    \"is_archived\": false,\n    \"source_file\": \"main.asm\",\n    \"compile_cmd\": \"/usr/local/nasm-2.14.02/bin/nasmld -f elf64 %s main.asm\",\n    \"run_cmd\": \"./a.out\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Status",
+			"item": [
+				{
+					"name": "Statuses",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/statuses",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"statuses"
+							]
+						},
+						"description": "Returns all statuses a submission can be assigned in its lifecycle.\n\nWhen created, a submission is assigned a `status_id` value of `1` (_In Queue_). Once the code execution worker picks it up for execution, the submission is assigned a `status_id` value of `2` (_Processing_). Finally, when the submission is executed, it is assigned a `status_id` value of `>=3`.\n\nWith async code execution, you need to periodically check for the submission status until the submission's `status_id` value is `>=3`.\n\nOur recommendation is to use the following strategy for checking the submission's result:\n\n``` python\n# Feel free to change these constants to suit your needs.\nINITIAL_WAIT_TIME_MS = 1000;\nMAX_WAIT_TIME_MS = 2 * 60 * 1000;\nWAIT_TIME_STEP_MS = 100;\n\ntoken = create_a_submission();\nsleep(INITIAL_WAIT_TIME_MS);\n\nwait_time_so_far_ms = INITIAL_WAIT_TIME_MS;\niteration = 1;\nwhile 1:\n    status_id = get_a_submission(token);\n    if status_id >= 3:\n        break\n\n    current_wait_time_ms = iteration * WAIT_TIME_STEP_MS;\n    if wait_time_so_far_ms + current_wait_time_ms > MAX_WAIT_TIME_MS:\n        break\n\n    sleep(current_wait_time_ms);\n\n    wait_time_so_far_ms += current_wait_time_ms;\n    iteration += 1;\n\n ```"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Configuration",
+			"item": [
+				{
+					"name": "Configuration Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/config_info",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"config_info"
+							]
+						},
+						"description": "Configuration information includes:\n\n1. Submission's default configuration.\n    \n2. Submission's configuration security limits.\n    \n3. General configuration settings.\n    \n\n## Submission's Default Configuration\n\nA client can overwrite these values upon submission creation.\n\n| Name | Type | Unit | Description |\n| --- | --- | --- | --- |\n| `cpu_time_limit` | Float | Second | The default runtime limit for the submission. |\n| `cpu_extra_time` | Float | Second | When a `cpu_time_limit` is exceeded, wait for `cpu_extra_time` before killing the submission. |\n| `wall_time_limit` | Float | Second | Limit for the wall-clock time. This limit measures the time from the start of the submission to its exit. |\n| `memory_limit` | Integer | Kilobyte | The memory limit of the submission. |\n| `stack_limit` | Integer | Kilobyte | The stack memory limit of the submission. |\n| `max_processes_and_or_threads` | Integer |  | Limit for the maximum number of processes and/or threads the submission can create. |\n| `enable_per_process_and_thread_time_limit` | Boolean |  | If `true` then `cpu_time_limit` will be used as per process and thread. |\n| `enable_per_process_and_thread_memory_limit` | Boolean |  | If `true` then `memory_limit` will be used as per process and thread. |\n| `max_file_size` | Integer | Kilobyte | Limit for the size of files created (or modified) by the submission. |\n| `enable_network` | Boolean |  | If enabled, the submission will have network access. |\n| `number_of_runs` | Integer |  | Run each submission this many times and take an average of time and memory. |\n| `redirect_stderr_to_stdout` | Boolean |  | If enabled, submission's `stderr` will be redirected to `stdout`. |\n\n## Submission's Configuration Security Limits\n\n| Name | Type | Unit | Description |\n| --- | --- | --- | --- |\n| `max_cpu_time_limit` | Float | Second | Maximum allowed value for `cpu_time_limit`. |\n| `max_cpu_extra_time` | Float | Second | Maximum allowed value for `cpu_extra_time`. |\n| `max_wall_time_limit` | Float | Second | Maximum allowed value for `wall_time_limit`. |\n| `max_memory_limit` | Integer | Kilobyte | Maximum allowed value for `memory_limit`. |\n| `max_stack_limit` | Integer | Kilobyte | Maximum allowed value for `stack_limit`. |\n| `max_max_processes_and_or_threads` | Integer |  | Maximum allowed value for `max_processes_and_or_threads`. |\n| `allow_enable_per_process_and_thread_time_limit` | Boolean |  | If `false`, the client won't be able to set `enable_per_process_and_thread_time_limit` to `true`. |\n| `allow_enable_per_process_and_thread_memory_limit` | Boolean |  | If `false` client won't be able to set `enable_per_process_and_thread_memory_limit` to `true`. |\n| `max_max_file_size` | Integer | Kilobyte | Maximum allowed value for `max_file_size`. |\n| `allow_enable_network` | Boolean |  | If enabled, the client can set `enable_network` to `true`. |\n| `max_number_of_runs` | Integer |  | Maximum allowed value for `number_of_runs`. |\n\n## General Configuration Settings\n\n| Name | Type | **Unit** | Description |\n| --- | --- | --- | --- |\n| `enable_wait_result` | Boolean |  | If enabled, the client can request to wait for the submission result on its creation. |\n| `enable_compiler_options` | Boolean |  | If enabled, the client can set `compiler_options`. |\n| `allowed_languages_for_compile_options` | Array of Strings |  | Languages for which setting `compiler_options` is allowed. If empty, allow for all compiled languages. |\n| `enable_command_line_arguments` | Boolean |  | If enabled, the client can set `command_line_arguments`. |\n| `enable_submission_delete` | Boolean |  | If enabled, an authorized client can delete a submission. |\n| `max_queue_size` | Integer |  | Maximum number of submissions that can wait in queue. |\n| `maintenance_mode` | Boolean |  | If enabled, Judge0 is in maintenance mode and does not accept the creation of new submissions. |\n| `enable_callbacks` | Boolean |  | If enabled, the client can set the `callback_url`. |\n| `callbacks_max_tries` | Integer |  | Maximum number of times Judge0 will try to call the `callback_url`. |\n| `callbacks_timeout` | Float | Second | HTTP timeout for the `callback_url`. |\n| `enable_additional_files` | Boolean |  | If enabled, the client can set `additional_files`. |\n| `max_extract_size` | Integer | Kilobyte | Limit for the total size of the extracted `additional_files`. |\n| `enable_batched_submissions` | Boolean |  | If enabled, the client can create an API call for batched submissions. |\n| `max_submission_batch_size` | Integer |  | The maximum number of submissions that can be created with a single batched submissions API call. |\n| `submission_cache_duration` | Float | Second | Cache duration for API calls that fetch submission results. |\n| `use_docs_as_homepage` | Boolean |  | If enabled, the documentation page will be used as a homepage. |"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Information",
+			"item": [
+				{
+					"name": "About",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/about",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"about"
+							]
+						},
+						"description": "Returns general information."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "value",
+				"value": "{{AUTH_KEY}}",
+				"type": "string"
+			},
+			{
+				"key": "key",
+				"value": "{{AUTH_HEADER}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}
