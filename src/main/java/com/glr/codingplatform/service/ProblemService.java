@@ -37,6 +37,7 @@ public class ProblemService {
     private final ObjectMapper objectMapper;
     private final DefaultCodeTemplates defaultCodeTemplates;
 
+
     @Transactional(readOnly = true)
     public ProblemDto getProblemById(UUID id) {
         log.debug("Fetching problem with id: {}", id);
@@ -145,7 +146,22 @@ public class ProblemService {
     @Transactional(readOnly = true)
     public List<LanguageDto> getLanguages() {
         log.debug("Fetching supported languages from Judge0");
-        return judge0Client.getLanguages();
+        // Fetch all languages from Judge0
+        List<LanguageDto> all = judge0Client.getLanguages();
+
+        // Only support: C, C++, Java, JavaScript, Go, Python, .NET (C#)
+        // Common Judge0 language IDs (can be adjusted if your Judge0 instance differs):
+        // C: 50, C++: 54, Java: 62, JavaScript: 63, Go: 60, Python 3: 71, C# (.NET): 51
+        List<Integer> allowedIds = List.of(50, 54, 60, 62, 63, 71, 51);
+
+        List<LanguageDto> filtered = all.stream()
+                .filter(lang -> lang.getId() != null && allowedIds.contains(lang.getId()))
+                .toList();
+
+        log.debug("Filtered supported languages to {} entries (C, C++, Java, JS, Go, Python, .NET)",
+                filtered.size());
+
+        return filtered;
     }
 
     /**

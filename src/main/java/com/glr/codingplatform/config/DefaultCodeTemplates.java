@@ -95,6 +95,41 @@ public class DefaultCodeTemplates {
             "    return 0;\n" +
             "}"
         );
+
+        // Go (Language ID: 60)
+        defaultTemplates.put(60,
+            "package main\n" +
+            "\n" +
+            "import \"fmt\"\n" +
+            "\n" +
+            "func solve() {\n" +
+            "    // {{USER_CODE}}\n" +
+            "}\n" +
+            "\n" +
+            "func main() {\n" +
+            "    // Add your input reading logic here\n" +
+            "    solve()\n" +
+            "}\n"
+        );
+
+        // C# (.NET) (Language ID: 51)
+        defaultTemplates.put(51,
+            "using System;\n" +
+            "\n" +
+            "public class Program\n" +
+            "{\n" +
+            "    public static void Solve()\n" +
+            "    {\n" +
+            "        // {{USER_CODE}}\n" +
+            "    }\n" +
+            "\n" +
+            "    public static void Main(string[] args)\n" +
+            "    {\n" +
+            "        // Add your input reading logic here\n" +
+            "        Solve();\n" +
+            "    }\n" +
+            "}\n"
+        );
     }
     
     /**
